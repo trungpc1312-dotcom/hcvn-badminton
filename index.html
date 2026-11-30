@@ -271,6 +271,11 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .cfg-list button{border:0;background:none;text-align:left;padding:13px 10px;border-radius:10px;font-weight:600;font-size:15px;display:flex;align-items:center;gap:12px;color:inherit}
 .cfg-list button svg{width:20px;height:20px;color:var(--muted)}
 .cfg-list button+button{border-top:1px solid var(--line)}
+.tip-scrim{position:fixed;inset:0;z-index:59;background:rgba(0,0,0,.28)}
+.tip-ring{position:fixed;z-index:61;border:0;border-radius:50%;background:rgba(255,255,255,.18);box-shadow:0 0 0 4px rgba(255,214,0,.9);padding:0}
+.tip{position:fixed;z-index:61;background:#1F1B1C;color:#fff;border:0;text-align:left;border-radius:14px;padding:12px 12px 12px 14px;max-width:min(260px,calc(100vw - 24px));font-size:14px;font-weight:600;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;gap:10px;align-items:flex-start}
+.tip::before{content:"";position:absolute;top:-7px;right:var(--ar,20px);width:14px;height:14px;background:#1F1B1C;transform:rotate(45deg);border-radius:2px}
+.tip b{color:#FFD600}.tip .tx{opacity:.7;font-size:15px;line-height:1}
 </style>
 </head>
 <body>
@@ -440,6 +445,14 @@ var MA='data:image/webp;base64,UklGRiRmAABXRUJQVlA4WAoAAAAQAAAAQgEAZwEAQUxQSJovA
 
 var app=document.getElementById('app');
 function curMonth(){var m=V.month||mk(today());return m<fStart()?fStart():m}
+function maybeTip(){
+  var g=document.querySelector('header [data-act=cfg]'),t=document.getElementById('tip');
+  if(!t){if(V.loading||!g||ls('cl-tip-bg')||!ls('cl-guide-seen')||V.sheet)return;
+    document.body.insertAdjacentHTML('beforeend','<div id="tip"><div class="tip-scrim" data-act="tipOff"></div><button class="tip-ring" data-act="tipGo" aria-label="Cài đặt"></button><button class="tip" data-act="tipOff"><span><b>Mới!</b> Bấm vào đây để đổi màu nền cho app</span><span class="tx" aria-hidden="true">✕</span></button></div>');t=document.getElementById('tip')}
+  if(!g)return;var r=g.getBoundingClientRect(),ring=t.querySelector('.tip-ring'),b=t.querySelector('.tip'),d=Math.max(r.width,r.height)+4;
+  ring.style.cssText='left:'+(r.left+r.width/2-d/2)+'px;top:'+(r.top+r.height/2-d/2)+'px;width:'+d+'px;height:'+d+'px';
+  var right=Math.max(10,innerWidth-r.right-4);b.style.top=(r.bottom+12)+'px';b.style.right=right+'px';b.style.setProperty('--ar',Math.max(12,innerWidth-right-(r.left+r.width/2)-7)+'px');
+}
 function render(){
   var st=S.settings;
   var h='<header class="top"><div class="wrap">'+'<img class="logo" src="'+MA+'" alt="">'+
@@ -457,6 +470,7 @@ function render(){
   h+='<div id="sheet-root"></div>';
   app.innerHTML=h;
   if(V.sheet)openSheet(V.sheet[0],V.sheet[1],true);
+  maybeTip();
   var sel=document.querySelector('.tl [aria-pressed="true"]');if(sel){var c=sel.parentNode;c.scrollLeft=sel.offsetLeft-(c.clientWidth-sel.offsetWidth)/2}
 }
 function monthNav(minM){
@@ -697,7 +711,7 @@ function openSheet(name,arg,keep){
   if(!keep&&name==='charge'&&arg&&arg.tick){var fa=document.getElementById('f-camt');if(fa&&!fa.value)setTimeout(function(){try{fa.focus()}catch(e){}},250)}
   if(!keep){var s=root.querySelector('.sheet');if(s)s.scrollTop=0}
 }
-function closeSheet(){try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}catch(e){}V.sheet=null;V.pendNew=[];V.pendChecked=null;var r=document.getElementById('sheet-root');if(r)r.innerHTML=''}
+function closeSheet(){try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}catch(e){}V.sheet=null;V.pendNew=[];V.pendChecked=null;var r=document.getElementById('sheet-root');if(r)r.innerHTML='';setTimeout(maybeTip,250)}
 function memberChecks(sel,ids){
   var m=curMonth(),fx=fixedFor(m);
   var list=S.members.concat(V.pendNew||[]).filter(function(x){return x.active!==false||ids.indexOf(x.id)>=0}).sort(function(a,b){return (fx.indexOf(b.id)>=0)-(fx.indexOf(a.id)>=0)||byName(a,b)});
@@ -708,7 +722,7 @@ var SHEETS={
  cfg:function(){
   var cur=bgPref();
   var g='<div class="card" style="display:flex;flex-direction:column;gap:12px"><h3>Màu nền</h3><div class="bg-grid">'+[['san','Sáng Sớm'],['cau','Nắng Nhẹ'],['vot','Trưa Hè'],['do','Lửa Chiều'],['hong','Hoàng Hôn Hồng'],['tim','Chạng Vạng Tím'],['toi','Đêm Khuya']].map(function(o){var on=cur===o[0];return '<button class="bgt" data-bg="'+o[0]+'" data-act="setBg" data-v="'+o[0]+'" aria-pressed="'+on+'"><div class="pv"><div class="mh"></div><div class="mc"></div><div class="mc2"></div><div class="mc3"></div></div>'+(on?'<span class="ok">'+I.check+'</span>':'')+'<span class="nm">'+o[1]+'</span></button>'}).join('')+'</div></div>';
-  g+='<div class="card cfg-list">'+(V.canEdit?'<button data-act="settings">'+I.gear+'Cài đặt team</button>':'')+'<button data-act="guide">'+I.help+'Hướng dẫn</button>'+
+  g+='<div class="card cfg-list">'+(V.canEdit?'<button data-act="settings">'+I.gear+'Administration</button>':'')+'<button data-act="guide">'+I.help+'Hướng dẫn</button>'+
    (V.fb?(V.user?'<button data-act="logout">'+I.ppl+'Đăng xuất</button>':'<button data-act="login">'+I.ppl+'Trưởng nhóm đăng nhập</button>'):'')+'</div>';
   return sheetWrap('Cài đặt',g);
  },
@@ -881,7 +895,7 @@ var SHEETS={
    '<button class="btn block" data-act="saveSettings">Lưu cài đặt</button>'+
    '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>Làm lại quỹ</h3>'+
    '<div id="del-zone"><button class="btn danger block" data-act="askDel" data-v="money:all"'+(S.payments.length||S.expenses.length||(S.charges||[]).length?'':' disabled')+'>Xoá hết khoản thu và chi</button></div></div>';
-  return sheetWrap('Cài đặt',b);
+  return sheetWrap('Administration',b);
  },
  guide:function(){
   var ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua),and=/Android/.test(ua);
@@ -978,7 +992,10 @@ function showSaving(on){var el=document.getElementById('saving');if(on&&!el){el=
 var tt;function toast(t){var el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(function(){el.hidden=true},3200)}
 
 function setSess(date,patch){var o=S.sessions[date]||{};for(var k in patch)o[k]=patch[k];S.sessions[date]=o}
+addEventListener('resize',function(){if(document.getElementById('tip'))maybeTip()});
 var ACT={
+ tipOff:function(){ls('cl-tip-bg','1');var t=document.getElementById('tip');if(t)t.remove()},
+ tipGo:function(){ACT.tipOff();ACT.cfg()},
  menu:function(){V.menu=!V.menu;render()},
  cfg:function(){openSheet('cfg')},
  setBg:function(v){bgPref(v);applyTheme();openSheet('cfg',null,true)},
