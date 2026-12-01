@@ -782,7 +782,7 @@ var SHEETS={
    '<div class="addrow"><input id="f-q" placeholder="Tìm tên…" aria-label="Tìm tên" data-act="filter"></div>'+
    '<div class="checks" id="checks">'+memberChecks('pk',ids)+'</div>'+
    '<div class="card" style="display:flex;flex-direction:column;gap:8px"><span class="flabel">Người mới (vãng lai)</span><div class="addrow"><input id="f-new" placeholder="Tên người mới"><button class="btn sm" data-act="quickAdd">'+I.plus+'Thêm</button></div></div>'+
-   '<button class="btn block" data-act="savePick" data-v="'+date+'" data-a="'+field+'">Lưu ('+'<span id="pk-count">'+ids.length+'</span> người)</button>';
+   '<button class="btn block" data-act="savePick" data-v="'+date+'" data-a="'+field+'"><span>Lưu (<span id="pk-count">'+ids.length+'</span> người)</span></button>';
   return sheetWrap(field==='attended'?'Điểm danh':'Danh sách dự kiến',b);
  },
  member:function(id){
